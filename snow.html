@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boston Winter Plowing Closure Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-glow" aria-hidden="true"></div>
+    <main class="layout">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">City of Boston 311</p>
+          <h1>Winter 2026 plowing dashboard</h1>
+          <p id="rangeText" class="range-text">Loading season window...</p>
+        </div>
+      </header>
+
+      <section class="cards" aria-label="Summary metrics">
+        <article class="card">
+          <p class="card-label">Plowing requests filed</p>
+          <p id="totalFiledCount" class="card-value">--</p>
+          <p class="card-subtitle">Winter 2026 season</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Plowing requests closed</p>
+          <p id="totalClosedCount" class="card-value">--</p>
+          <p class="card-subtitle">From requests filed this winter</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Overall closure rate</p>
+          <p id="overallClosureRate" class="card-value">--</p>
+          <p class="card-subtitle">Percentage of requests closed</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Data current through</p>
+          <p id="dataThroughDate" class="card-value">--</p>
+          <p class="card-subtitle">Latest plowing request date</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Citywide daily activity</h2>
+        <p class="card-subtitle daily-subtitle">Most recent seven days with data</p>
+        <div class="daily-grid">
+          <article class="chart-wrap daily-chart">
+            <h3>Requests</h3>
+            <div
+              id="dailyRequestsBars"
+              class="bar-grid"
+              role="img"
+              aria-label="Citywide bar chart of plowing requests by day"
+            ></div>
+            <p id="dailyRequestsEmpty" class="empty" hidden></p>
+          </article>
+          <article class="chart-wrap daily-chart">
+            <h3>Closed</h3>
+            <div
+              id="dailyClosedBars"
+              class="bar-grid"
+              role="img"
+              aria-label="Citywide bar chart of closed plowing requests by day"
+            ></div>
+            <p id="dailyClosedEmpty" class="empty" hidden></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Closure rate by neighborhood</h2>
+        <div class="map-layout">
+          <div id="clearanceMap" role="img" aria-label="Boston neighborhood map shaded by plowing closure percentage"></div>
+          <aside id="mapLegend" class="map-legend"></aside>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Neighborhood plowing summary</h2>
+        <div class="table-shell">
+          <div class="table-wrap">
+            <table id="neighborhoodSummaryTable">
+              <thead>
+                <tr>
+                  <th>
+                    <button
+                      type="button"
+                      class="sort-button"
+                      data-sort-key="neighborhood"
+                      data-sort-label="Neighborhood"
+                    >
+                      Neighborhood
+                    </button>
+                  </th>
+                  <th>
+                    <button
+                      type="button"
+                      class="sort-button"
+                      data-sort-key="rate"
+                      data-sort-label="Closure percentage"
+                    >
+                      Closure<br />percentage
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" class="sort-button" data-sort-key="filed" data-sort-label="Requests">
+                      Requests
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" class="sort-button" data-sort-key="closed" data-sort-label="Closed">
+                      Closed
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" class="sort-button" data-sort-key="miles" data-sort-label="Road miles">
+                      Road miles
+                    </button>
+                  </th>
+                  <th>
+                    <button
+                      type="button"
+                      class="sort-button"
+                      data-sort-key="requestsPerRoadMile"
+                      data-sort-label="Requests per road mile"
+                    >
+                      Requests<br />per road mile
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" class="sort-button" data-sort-key="population" data-sort-label="Population">
+                      Population
+                    </button>
+                  </th>
+                  <th>
+                    <button
+                      type="button"
+                      class="sort-button"
+                      data-sort-key="requestsPerThousand"
+                      data-sort-label="Requests per 1,000 residents"
+                    >
+                      Requests<br />per 1,000<br />residents
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="neighborhoodTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footnote">
+        <p>
+          Data source:
+          <a href="https://data.boston.gov/dataset/311-service-requests" target="_blank" rel="noreferrer"
+            >Boston 311 Service Requests</a
+          >
+          via
+          <a href="https://data.boston.gov/api/3/action/package_show?id=311-service-requests" target="_blank" rel="noreferrer"
+            >CKAN API</a
+          >, plus
+          <a href="https://data.boston.gov/dataset/boston-street-segments-sam-system" target="_blank" rel="noreferrer"
+            >Boston Street Segments (SAM System)</a
+          >. Static geometry-based road miles estimate.
+        </p>
+      </footer>
+    </main>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
